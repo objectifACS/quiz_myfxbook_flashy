@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz Myfxbook - Comprendre un trader</title>
+<style>
+    :root{
+        --bg1:#0b1020;
+        --bg2:#111a33;
+        --card:#152240cc;
+        --line:#58d0ff55;
+        --text:#f3f8ff;
+        --muted:#c8d7ee;
+        --accent:#35e0ff;
+        --accent2:#9b5cff;
+        --good:#65f7a3;
+        --warn:#ffd369;
+        --bad:#ff7a8a;
+    }
+    *{box-sizing:border-box}
+    body{
+        margin:0;
+        font-family: Arial, Helvetica, sans-serif;
+        color:var(--text);
+        background:
+            radial-gradient(circle at 20% 20%, #1f2f65 0%, transparent 28%),
+            radial-gradient(circle at 80% 10%, #3a1c66 0%, transparent 25%),
+            radial-gradient(circle at 50% 80%, #0f4e65 0%, transparent 25%),
+            linear-gradient(135deg, var(--bg1), var(--bg2));
+        min-height:100vh;
+    }
+    .wrap{
+        max-width:1100px;
+        margin:0 auto;
+        padding:28px 18px 60px;
+    }
+    .hero{
+        position:relative;
+        overflow:hidden;
+        border:1px solid var(--line);
+        border-radius:28px;
+        background:linear-gradient(135deg, #0f1731dd, #172751dd);
+        box-shadow:0 0 35px #35e0ff22, inset 0 0 25px #ffffff08;
+        padding:26px;
+        margin-bottom:24px;
+    }
+    .hero::before{
+        content:"";
+        position:absolute;
+        inset:-30%;
+        background:conic-gradient(from 0deg, transparent, #35e0ff18, transparent, #9b5cff18, transparent);
+        animation:spin 14s linear infinite;
+        pointer-events:none;
+    }
+    .hero-inner{
+        position:relative;
+        z-index:1;
+    }
+    @keyframes spin{
+        from{transform:rotate(0deg)}
+        to{transform:rotate(360deg)}
+    }
+    h1{
+        margin:0 0 8px;
+        font-size:clamp(28px,4vw,46px);
+        line-height:1.05;
+    }
+    .subtitle{
+        margin:0;
+        color:var(--muted);
+        font-size:18px;
+        line-height:1.5;
+    }
+    .pill-row{
+        display:flex;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-top:18px;
+    }
+    .pill{
+        padding:10px 14px;
+        border-radius:999px;
+        background:#ffffff0e;
+        border:1px solid #ffffff18;
+        font-size:14px;
+        color:#e9f5ff;
+        backdrop-filter: blur(4px);
+    }
+    .toolbar{
+        display:flex;
+        flex-wrap:wrap;
+        gap:12px;
+        align-items:center;
+        justify-content:space-between;
+        margin:18px 0 22px;
+    }
+    .btn{
+        border:none;
+        cursor:pointer;
+        border-radius:14px;
+        padding:12px 16px;
+        color:white;
+        font-weight:700;
+        letter-spacing:.2px;
+        background:linear-gradient(135deg, var(--accent), var(--accent2));
+        box-shadow:0 10px 22px #00000030;
+        transition:.2s ease;
+    }
+    .btn:hover{transform:translateY(-1px) scale(1.01)}
+    .btn.secondary{
+        background:#ffffff10;
+        border:1px solid #ffffff18;
+        color:var(--text);
+    }
+    .note{
+        color:var(--muted);
+        font-size:14px;
+        line-height:1.45;
+    }
+    .grid{
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(295px,1fr));
+        gap:16px;
+    }
+    .card{
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:22px;
+        padding:18px;
+        box-shadow:0 16px 30px #00000020, inset 0 0 18px #ffffff08;
+        position:relative;
+        overflow:hidden;
+    }
+    .card::after{
+        content:"";
+        position:absolute;
+        top:-80px;
+        right:-70px;
+        width:160px;height:160px;
+        border-radius:50%;
+        background:radial-gradient(circle, #35e0ff20, transparent 65%);
+        pointer-events:none;
+    }
+    .qnum{
+        display:inline-block;
+        min-width:44px;
+        text-align:center;
+        padding:7px 10px;
+        border-radius:999px;
+        background:linear-gradient(135deg, #35e0ff33, #9b5cff33);
+        border:1px solid #ffffff20;
+        font-weight:800;
+        font-size:13px;
+        margin-bottom:12px;
+    }
+    .question{
+        font-size:21px;
+        line-height:1.35;
+        margin:0 0 14px;
+        font-weight:800;
+    }
+    .answer-wrap{
+        max-height:0;
+        overflow:hidden;
+        transition:max-height .35s ease;
+    }
+    .answer{
+        margin-top:10px;
+        padding:14px;
+        border-radius:16px;
+        background:#08112799;
+        border:1px solid #ffffff14;
+        color:#f8fbff;
+        line-height:1.6;
+        white-space:pre-line;
+    }
+    .tag{
+        display:inline-block;
+        margin-top:10px;
+        padding:6px 10px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:700;
+    }
+    .good{background:#65f7a320;color:#a9ffd0;border:1px solid #65f7a344}
+    .warn{background:#ffd36920;color:#ffe6a6;border:1px solid #ffd36944}
+    .bad{background:#ff7a8a20;color:#ffd0d6;border:1px solid #ff7a8a44}
+    .footer{
+        margin-top:28px;
+        padding:18px;
+        border-radius:20px;
+        background:#ffffff0c;
+        border:1px solid #ffffff16;
+        color:var(--muted);
+        line-height:1.6;
+    }
+    .small{
+        font-size:13px;
+        color:#d6e3f4;
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <section class="hero">
+        <div class="hero-inner">
+            <h1>Quiz Flashy Myfxbook</h1>
+            <p class="subtitle">Un quiz joli, simple et compréhensible, pour apprendre à analyser un trader Myfxbook pas à pas. Clique sur <strong>“Réponse”</strong> pour afficher l’explication.</p>
+            <div class="pill-row">
+                <div class="pill">💡 Version simple</div>
+                <div class="pill">🎯 Spécial débutant</div>
+                <div class="pill">✨ Réponses faciles à comprendre</div>
+                <div class="pill">📈 Basé sur les notions clés Myfxbook</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="toolbar">
+        <div>
+            <button class="btn" onclick="toggleAll(true)">Afficher toutes les réponses</button>
+            <button class="btn secondary" onclick="toggleAll(false)">Tout refermer</button>
+        </div>
+        <div class="note">Conseil : lis les questions dans l’ordre. C’est la méthode idéale pour analyser un trader sérieux… ou repérer un trader foireux.</div>
+    </div>
+
+    <section class="grid" id="cards">
+
+        <div class="card">
+            <div class="qnum">Question 1</div>
+            <h2 class="question">Que signifie “Real” ou “Demo” sur Myfxbook ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">“Real” veut dire <strong>compte réel</strong> : il y a du vrai argent.
+“Demo” veut dire <strong>compte de démonstration</strong> : c’est un compte d’entraînement.
+
+Comme à un enfant :
+• Real = tu joues avec de vraies pièces.
+• Demo = tu joues avec des pièces en plastique.
+
+<strong>Pourquoi c’est important ?</strong>
+Un compte Real est beaucoup plus crédible qu’un compte Demo.</div><div class="tag good">Bon signe : Real</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 2</div>
+            <h2 class="question">Que veut dire “Track Record Verified” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire que <strong>l’historique du compte a été vérifié</strong> par Myfxbook.
+
+En simple :
+Myfxbook regarde si les résultats affichés ressemblent bien aux vrais résultats du compte.
+
+C’est comme si quelqu’un montrait son carnet de notes, et qu’un surveillant disait :
+“Oui, ce carnet est authentique.”</div><div class="tag good">Bon signe : vérifié</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 3</div>
+            <h2 class="question">Que veut dire “Trading Privileges Verified” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire que la personne a prouvé qu’elle <strong>contrôle vraiment le compte</strong>.
+
+En simple :
+Ce n’est pas juste une personne qui regarde un compte de loin.
+C’est bien quelqu’un qui a accès au compte.
+
+C’est comme la clé d’une voiture :
+si tu as la clé, tu peux vraiment conduire la voiture.</div><div class="tag good">Bon signe : compte contrôlé</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 4</div>
+            <h2 class="question">Que signifie “Tracking 19” ou “Suivi 19” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire que Myfxbook suit ce compte depuis environ <strong>19 mois</strong>.
+
+Pourquoi c’est bien ?
+Plus un compte est suivi longtemps, plus on peut se faire une idée sérieuse.
+
+Exemple :
+• 2 semaines = trop court
+• 2 mois = encore trop court
+• 6 à 12 mois = intéressant
+• plus de 12 mois = beaucoup plus sérieux</div><div class="tag good">Bon signe : ancienneté suffisante</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 5</div>
+            <h2 class="question">Que signifie le terme “Drawdown” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Le drawdown, c’est la <strong>plus grosse baisse du compte</strong> pendant son parcours.
+
+Comme à un enfant :
+Imagine une montagne.
+Le trader monte, puis redescend un peu.
+Le drawdown, c’est la plus grande descente avant de remonter.
+
+Plus le drawdown est petit, plus c’est rassurant.
+Par exemple :
+• 0 % à 10 % = très propre
+• 10 % à 20 % = correct
+• 20 % à 35 % = risqué
+• plus de 35 % = très risqué</div><div class="tag good">À surveiller en priorité</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 6</div>
+            <h2 class="question">Pourquoi un drawdown de 0,86 % est-il considéré comme très bon ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Parce que cela veut dire que le compte n’a subi qu’une <strong>très petite baisse maximale</strong>.
+
+En simple :
+Si le compte était à 100, il n’est pas descendu à 70 ou 50.
+Il a juste un peu baissé, puis il a continué.
+
+Un drawdown très bas montre souvent que le trader protège assez bien son compte.</div><div class="tag good">Excellent signal</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 7</div>
+            <h2 class="question">Quelle est la différence entre “Balance” et “Equity” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer"><strong>Balance</strong> = l’argent du compte après les trades déjà fermés.
+<strong>Equity</strong> = la vraie valeur du compte à l’instant présent, avec les trades encore ouverts.
+
+Comme à un enfant :
+• Balance = l’argent déjà rangé dans la boîte.
+• Equity = l’argent dans la boîte + ce qui est encore dans ta main.
+
+Si l’Equity est beaucoup plus basse que la Balance, il peut y avoir des pertes cachées dans des trades encore ouverts.</div><div class="tag warn">Très important à vérifier</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 8</div>
+            <h2 class="question">Que veut dire “Open Trades (0)” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire qu’au moment où tu regardes la page, il n’y a <strong>aucun trade ouvert</strong>.
+
+C’est rassurant, car il n’y a pas de position en train de cacher une grosse perte flottante.</div><div class="tag good">Bon signe au moment observé</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 9</div>
+            <h2 class="question">Que veut dire “Open Orders (0)” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire qu’il n’y a <strong>aucun ordre en attente</strong>.
+
+En simple :
+Le robot n’a pas laissé de pièges prêts à se déclencher.</div><div class="tag good">Rassurant</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 10</div>
+            <h2 class="question">Que signifie “Gain” et que signifie “Abs. Gain” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer"><strong>Gain</strong> = la croissance globale du compte selon le calcul Myfxbook.
+<strong>Abs. Gain</strong> = le gain réel par rapport à l’argent net déposé.
+
+En simple :
+• Gain = la courbe de croissance.
+• Abs. Gain = “combien j’ai vraiment gagné par rapport à l’argent mis dedans ?”
+
+Si les deux chiffres sont proches, c’est plutôt cohérent.</div><div class="tag good">Bon à comprendre</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 11</div>
+            <h2 class="question">Que veut dire “Daily 0.04 %” et “Monthly 1.16 %” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Ce sont des <strong>moyennes</strong>.
+
+• Daily 0.04 % = en moyenne, le compte gagne 0,04 % par jour.
+• Monthly 1.16 % = en moyenne, le compte gagne 1,16 % par mois.
+
+Ce n’est pas garanti tous les jours.
+C’est une moyenne dans le temps.
+
+En simple :
+Ce n’est pas “aujourd’hui j’ai forcément gagné”.
+C’est “sur la durée, la moyenne ressemble à ça”.</div><div class="tag good">Régularité modérée = bon signe</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 12</div>
+            <h2 class="question">Que signifie “Profit Factor 3.07” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Le Profit Factor compare ce que le trader gagne à ce qu’il perd.
+
+<strong>3.07</strong> veut dire :
+pour 1 dollar perdu, le système gagne environ 3,07 dollars.
+
+Comme à un enfant :
+si tu perds 1 bonbon mais que tu en gagnes 3, c’est plutôt bien.
+
+Repères utiles :
+• moins de 1 = mauvais
+• 1 à 2 = correct
+• 2 à 3 = très bon
+• plus de 3 = excellent</div><div class="tag good">Excellent indicateur</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 13</div>
+            <h2 class="question">Que signifie “82 % de trades gagnants” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire que sur 100 trades, environ <strong>82 se terminent en gain</strong>.
+
+Mais attention :
+un trader peut gagner souvent et perdre très gros de temps en temps.
+
+Donc un taux de réussite élevé est bon, mais il faut aussi regarder :
+• le drawdown
+• la perte moyenne
+• le pire trade
+• le Profit Factor</div><div class="tag good">Bon signe, mais pas suffisant seul</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 14</div>
+            <h2 class="question">Que veut dire “Gain moyen : +558.37 pips / +103.17 $” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Cela veut dire qu’en moyenne, chaque trade gagnant fait :
+• <strong>+558,37 pips</strong>
+• ce qui correspond à environ <strong>+103,17 dollars</strong>
+
+Le signe “/” veut dire “ce qui correspond à”.
+Ce n’est pas une division.
+
+Même logique pour la perte moyenne :
+• nombre de pips perdus en moyenne
+• montant d’argent perdu en moyenne</div><div class="tag good">À bien comprendre</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 15</div>
+            <h2 class="question">C’est quoi un “lot” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Un lot, c’est la <strong>taille du trade</strong>.
+
+Comme à un enfant :
+• petit lot = petit robinet ouvert
+• gros lot = gros robinet ouvert
+
+Plus le lot est grand, plus les gains et les pertes vont vite.
+
+Exemple :
+• 0.10 lot = taille modérée
+• 0.40 lot = environ 4 fois plus fort que 0.10 lot
+
+Le lot ne change pas la direction du trade.
+Il change la puissance du gain ou de la perte.</div><div class="tag warn">Très important</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 16</div>
+            <h2 class="question">Que signifie “Buy XAUUSD 0.43 lot -839.36 $” ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Décomposition :
+• <strong>Buy</strong> = le trader a acheté
+• <strong>XAUUSD</strong> = l’or contre le dollar
+• <strong>0.43 lot</strong> = taille du trade
+• <strong>-839.36 $</strong> = perte finale du trade
+
+En simple :
+Le robot a pensé que l’or allait monter.
+Il a acheté.
+Mais l’or a baissé.
+Donc le trade a fini en perte.</div><div class="tag warn">Exemple de grosse perte à comprendre</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 17</div>
+            <h2 class="question">Qu’est-ce qu’une martingale ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">La martingale, c’est quand on augmente la taille des lots après une perte pour essayer de récupérer.
+
+Exemple :
+0.10 → 0.20 → 0.40 → 0.80
+
+En simple :
+c’est comme si tu perdais au jeu et que tu doubliais ta mise à chaque fois.
+
+Ça peut fonctionner un moment…
+mais si plusieurs pertes arrivent d’affilée, le compte peut exploser.</div><div class="tag bad">Signal de danger si visible</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 18</div>
+            <h2 class="question">Pourquoi l’absence de Stop Loss visible peut-elle être un point de vigilance ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Le Stop Loss sert à couper automatiquement une perte.
+
+Si tu ne le vois pas, cela ne veut pas dire que le trader est mauvais.
+Mais cela veut dire qu’il faut être plus prudent.
+
+En simple :
+c’est comme conduire une voiture sans voir la ceinture.
+Peut-être qu’elle est là, mais il vaut mieux vérifier.
+
+Un robot peut très bien fermer les trades lui-même, mais si quelque chose bug, le risque peut être plus grand.</div><div class="tag warn">Point à surveiller</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 19</div>
+            <h2 class="question">Pourquoi la régularité mensuelle est-elle si importante ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Parce qu’un bon trader n’a pas seulement “un coup de chance”.
+Il montre des résultats réguliers mois après mois.
+
+En simple :
+un vrai bon élève ne fait pas une seule bonne note puis plein de mauvaises.
+Il travaille régulièrement.
+
+Si un trader fait des mois du style :
++1 %, +1 %, +1,5 %, +0,8 %
+c’est plus rassurant que :
++30 %, -40 %, +25 %, -20 %</div><div class="tag good">Très bon critère</div></div>
+        </div>
+
+        <div class="card">
+            <div class="qnum">Question 20</div>
+            <h2 class="question">Quel ordre faut-il suivre pour analyser un trader sur Myfxbook ?</h2>
+            <button class="btn" onclick="toggleAnswer(this)">Réponse</button>
+            <div class="answer-wrap"><div class="answer">Voici le bon ordre :
+
+1. Real ou Demo
+2. Track Record Verified
+3. Trading Privileges Verified
+4. Ancienneté (Tracking)
+5. Drawdown
+6. Balance et Equity
+7. Open Trades / Open Orders
+8. Profit Factor
+9. Taux de réussite
+10. Gain moyen / Perte moyenne
+11. Pire trade
+12. Historique des trades
+13. Lots
+14. Durée des trades
+15. Résultats mensuels
+
+Si un trader est bon sur tous ces points, il paraît plus sérieux.
+S’il est mauvais sur plusieurs, prudence.</div><div class="tag good">Méthode complète</div></div>
+        </div>
+
+    </section>
+
+    <div class="footer">
+        <strong>Petit conseil final :</strong> un beau Myfxbook ne veut jamais dire “zéro risque”. Le but de ce quiz est de t’aider à comprendre les bons signaux, mais aussi les drapeaux rouges à surveiller.  
+        <div class="small" style="margin-top:10px;">Créé en français, avec explications simples, dans un style visuel flashy et interactif.</div>
+    </div>
+</div>
+
+<script>
+function toggleAnswer(btn){
+    const wrap = btn.nextElementSibling;
+    const isOpen = wrap.style.maxHeight && wrap.style.maxHeight !== "0px";
+    if(isOpen){
+        wrap.style.maxHeight = "0px";
+        btn.textContent = "Réponse";
+    } else {
+        wrap.style.maxHeight = wrap.scrollHeight + "px";
+        btn.textContent = "Masquer";
+    }
+}
+function toggleAll(open){
+    document.querySelectorAll('.answer-wrap').forEach((wrap, i) => {
+        const btn = wrap.previousElementSibling;
+        if(open){
+            wrap.style.maxHeight = wrap.scrollHeight + "px";
+            btn.textContent = "Masquer";
+        } else {
+            wrap.style.maxHeight = "0px";
+            btn.textContent = "Réponse";
+        }
+    });
+}
+</script>
+</body>
+</html>
